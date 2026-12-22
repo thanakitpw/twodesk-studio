@@ -32,6 +32,18 @@ function withMedia(env: Env): Env {
   return { ...env, ASSETS };
 }
 
+/** รูปจาก R2 ผ่าน edge cache — การอ่าน R2 ครั้งแรกของแต่ละไฟล์อาจช้าหลายวินาที */
+async function cachedMedia(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const cache = (caches as unknown as { default: Cache }).default;
+  const hit = await cache.match(request);
+  if (hit) return hit;
+
+  // ไม่ส่ง If-None-Match เพื่อให้ได้ไฟล์เต็มไปเก็บใน cache
+  const response = await serveMedia(env.MEDIA_BUCKET, new URL(request.url).pathname);
+  if (response.ok) ctx.waitUntil(cache.put(request, response.clone()));
+  return response;
+}
+
 export default {
   fetch(request: Request, env: Env, ctx: ExecutionContext) {
     const url = new URL(request.url);
@@ -40,6 +52,9 @@ export default {
       url.hostname = CANONICAL_HOST;
       url.protocol = "https:";
       return Response.redirect(url.toString(), 301);
+    }
+    if (request.method === "GET" && url.pathname.startsWith("/media/")) {
+      return cachedMedia(request, env, ctx);
     }
     return handler.fetch(request, withMedia(env), ctx);
   },

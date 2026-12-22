@@ -15,7 +15,8 @@ export async function serveMedia(bucket: R2Bucket, pathname: string, etag?: stri
   const out = new Headers();
   out.set('Content-Type', object.httpMetadata?.contentType ?? 'application/octet-stream');
   out.set('ETag', object.httpEtag);
-  out.set('Cache-Control', 'public, max-age=86400');
+  // browser 1 วัน, edge cache 30 วัน — ถ้าเปลี่ยนรูปให้ใช้ชื่อไฟล์ใหม่
+  out.set('Cache-Control', 'public, max-age=86400, s-maxage=2592000');
   out.set('X-Content-Type-Options', 'nosniff');
 
   // ไม่มี body = ETag ตรงกับของ browser
