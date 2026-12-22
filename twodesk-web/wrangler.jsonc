@@ -1,0 +1,34 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "twodesk",
+  // ใช้ worker.ts ของเราเองแทน .open-next/worker.js เพื่อ redirect www/http → https://twodesk-studio.com
+  "main": "./worker.ts",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "twodesk" }],
+  // ที่เก็บหน้าที่ prerender ไว้
+  "r2_buckets": [
+    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "twodesk-next-cache" },
+    // รูปโปรเจกต์ แบนเนอร์ และทีม (เสิร์ฟที่ /media/*)
+    { "binding": "MEDIA_BUCKET", "bucket_name": "twodesk-media" }
+  ],
+  // ฐานข้อมูลหลัก (schema อยู่ใน migrations/)
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "twodesk-db",
+      "database_id": "952baeb9-a4c4-4562-8e90-e4f6af8daf9b",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "images": { "binding": "IMAGES" },
+  "observability": { "enabled": true },
+  // ผูกโดเมนจริงกับ Worker (Cloudflare สร้าง DNS และ SSL ให้เอง) www ถูก redirect ใน worker.ts
+  "routes": [
+    { "pattern": "twodesk-studio.com", "custom_domain": true },
+    { "pattern": "www.twodesk-studio.com", "custom_domain": true }
+  ],
+  // เก็บ URL *.workers.dev ไว้ทดสอบ
+  "workers_dev": true
+}

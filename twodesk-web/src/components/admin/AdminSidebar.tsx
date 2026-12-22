@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useState } from 'react';
 
@@ -46,19 +46,13 @@ const NAV_SECTIONS: { label: string; items: NavItem[] }[] = [
 
 export default function AdminSidebar() {
   const pathname = usePathname();
-  const router = useRouter();
   const [loggingOut, setLoggingOut] = useState(false);
 
-  const handleLogout = async () => {
+  // Session เป็นของ Cloudflare Access
+  const handleLogout = () => {
     if (loggingOut) return;
     setLoggingOut(true);
-    try {
-      await fetch('/api/admin/auth/logout', { method: 'POST' });
-    } catch {
-      // ignore network errors — proceed to redirect
-    } finally {
-      router.push('/admin/login');
-    }
+    window.location.assign('/cdn-cgi/access/logout');
   };
 
   const isActive = (href: string) => {

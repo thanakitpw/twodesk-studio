@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { supabaseAdmin } from "@/lib/supabase/admin";
+import { db } from "@/lib/db";
 
 export async function POST(request: NextRequest) {
   try {
@@ -27,8 +27,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: errors.join(", ") }, { status: 400 });
     }
 
-    // Insert into Supabase
-    const { error: dbError } = await supabaseAdmin.from("messages").insert({
+    // Save to D1
+    const { error: dbError } = await db.insert("messages", {
       name: name.trim(),
       email: email.trim(),
       phone: phone?.trim() || null,
@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
     });
 
     if (dbError) {
-      console.error("Supabase insert error:", dbError);
+      console.error("messages insert error:", dbError);
       return NextResponse.json(
         { error: "Failed to save message" },
         { status: 500 }

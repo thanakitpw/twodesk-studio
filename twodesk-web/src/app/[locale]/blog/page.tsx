@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server';
-import { supabaseAdmin } from '@/lib/supabase/admin';
+import { db } from '@/lib/db';
 import { articles as fallbackArticles } from '@/lib/data';
 import type { Article } from '@/lib/data';
 import type { Metadata } from 'next';
@@ -25,11 +25,11 @@ export default async function BlogPage({ params }: Props) {
   let articleItems: Article[];
 
   try {
-    const { data, error } = await supabaseAdmin
-      .from('articles')
-      .select('*')
+    const { data, error } = await db
+      .select('articles')
       .eq('status', 'published')
-      .order('published_at', { ascending: false });
+      .order('published_at', 'desc')
+      .all();
 
     if (error || !data || data.length === 0) {
       articleItems = fallbackArticles;

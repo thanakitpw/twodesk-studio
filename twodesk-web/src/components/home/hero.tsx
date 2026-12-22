@@ -5,15 +5,15 @@ import { useTranslations, useLocale } from "next-intl";
 import { motion, AnimatePresence } from "framer-motion";
 
 const BANNERS = [
-  "https://ivslfjtahzkpdgoqjobh.supabase.co/storage/v1/object/public/projects/banners/banner-01.webp",
-  "https://ivslfjtahzkpdgoqjobh.supabase.co/storage/v1/object/public/projects/banners/banner-02.webp",
-  "https://ivslfjtahzkpdgoqjobh.supabase.co/storage/v1/object/public/projects/banners/banner-03.webp",
-  "https://ivslfjtahzkpdgoqjobh.supabase.co/storage/v1/object/public/projects/banners/banner-04.webp",
-  "https://ivslfjtahzkpdgoqjobh.supabase.co/storage/v1/object/public/projects/banners/banner-05.webp",
-  "https://ivslfjtahzkpdgoqjobh.supabase.co/storage/v1/object/public/projects/banners/banner-06.webp",
-  "https://ivslfjtahzkpdgoqjobh.supabase.co/storage/v1/object/public/projects/banners/banner-07.webp",
-  "https://ivslfjtahzkpdgoqjobh.supabase.co/storage/v1/object/public/projects/banners/banner-08.webp",
-  "https://ivslfjtahzkpdgoqjobh.supabase.co/storage/v1/object/public/projects/banners/banner-09.webp",
+  "/media/projects/banners/banner-01.webp",
+  "/media/projects/banners/banner-02.webp",
+  "/media/projects/banners/banner-03.webp",
+  "/media/projects/banners/banner-04.webp",
+  "/media/projects/banners/banner-05.webp",
+  "/media/projects/banners/banner-06.webp",
+  "/media/projects/banners/banner-07.webp",
+  "/media/projects/banners/banner-08.webp",
+  "/media/projects/banners/banner-09.webp",
 ];
 
 const INTERVAL_MS = 4000;

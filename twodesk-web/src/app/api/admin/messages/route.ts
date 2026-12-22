@@ -1,21 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabaseAdmin } from '@/lib/supabase/admin';
+import { db } from '@/lib/db';
 
 export async function GET(request: NextRequest) {
-  const { searchParams } = request.nextUrl;
-  const filter = searchParams.get('filter') || 'all';
+  const filter = request.nextUrl.searchParams.get('filter') || 'all';
 
-  let query = supabaseAdmin
-    .from('messages')
-    .select('*', { count: 'exact' })
-    .order('created_at', { ascending: false });
+  const query = db.select('messages').order('created_at', 'desc');
+  if (filter === 'unread') query.eq('is_read', false).eq('is_archived', false);
+  if (filter === 'archived') query.eq('is_archived', true);
+  if (filter === 'all') query.eq('is_archived', false);
 
-  if (filter === 'unread') query = query.eq('is_read', false).eq('is_archived', false);
-  if (filter === 'archived') query = query.eq('is_archived', true);
-  if (filter === 'all') query = query.eq('is_archived', false);
-
-  const { data, count, error } = await query;
+  const { data, count, error } = await query.allWithCount();
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-
   return NextResponse.json({ messages: data, total: count });
 }

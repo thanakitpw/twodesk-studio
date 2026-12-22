@@ -2,7 +2,7 @@ import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { supabaseAdmin } from '@/lib/supabase/admin';
+import { db } from '@/lib/db';
 import { articles as fallbackArticles } from '@/lib/data';
 
 export const dynamic = 'force-dynamic';
@@ -12,31 +12,13 @@ interface Props {
   params: Promise<{ id: string; locale: string }>;
 }
 
-export async function generateStaticParams() {
-  try {
-    const { data } = await supabaseAdmin
-      .from('articles')
-      .select('slug')
-      .eq('status', 'published');
-
-    if (data && data.length > 0) {
-      return data.map((a) => ({ id: a.slug }));
-    }
-  } catch {
-    // fallback
-  }
-  return fallbackArticles.map((article) => ({ id: article.id }));
-}
-
 export async function generateMetadata({ params }: Props) {
   const { id, locale } = await params;
 
   try {
-    const { data } = await supabaseAdmin
-      .from('articles')
-      .select('title_th, title_en, excerpt_th, excerpt_en')
+    const { data } = await db.select('articles', ['title_th', 'title_en', 'excerpt_th', 'excerpt_en'])
       .eq('slug', id)
-      .single();
+      .first();
 
     if (data) {
       const title = locale === 'th' ? data.title_th : data.title_en;
@@ -69,11 +51,10 @@ export default async function ArticleDetailPage({ params }: Props) {
   } | null = null;
 
   try {
-    const { data } = await supabaseAdmin
-      .from('articles')
-      .select('*')
+    const { data } = await db
+      .select('articles')
       .eq('slug', id)
-      .single();
+      .first();
 
     if (data) {
       article = {

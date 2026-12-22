@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabaseAdmin } from '@/lib/supabase/admin';
+import { db } from '@/lib/db';
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
@@ -8,19 +8,13 @@ export async function GET(request: NextRequest) {
   const search = searchParams.get('search');
   const page = parseInt(searchParams.get('page') || '1');
   const limit = parseInt(searchParams.get('limit') || '10');
-  const offset = (page - 1) * limit;
 
-  let query = supabaseAdmin
-    .from('articles')
-    .select('*', { count: 'exact' })
-    .order('published_at', { ascending: false, nullsFirst: false });
+  const query = db.select('articles').order('published_at', 'desc').limit(limit, (page - 1) * limit);
+  if (category && category !== 'all') query.eq('category', category);
+  if (status && status !== 'all') query.eq('status', status);
+  if (search) query.search(['title_en', 'title_th'], search);
 
-  if (category && category !== 'all') query = query.eq('category', category);
-  if (status && status !== 'all') query = query.eq('status', status);
-  if (search) query = query.or(`title_en.ilike.%${search}%,title_th.ilike.%${search}%`);
-  query = query.range(offset, offset + limit - 1);
-
-  const { data, count, error } = await query;
+  const { data, count, error } = await query.allWithCount();
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
   return NextResponse.json({
@@ -33,8 +27,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const body = await request.json();
-  const { data, error } = await supabaseAdmin.from('articles').insert(body).select().single();
+  const { data, error } = await db.insert('articles', await request.json());
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json(data, { status: 201 });
 }

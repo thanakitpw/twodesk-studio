@@ -1,7 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import ScrollAnimate from "@/components/scroll-animate";
-import { supabaseAdmin } from "@/lib/supabase/admin";
+import { db } from "@/lib/db";
 
 const TAG_STYLES: Record<string, string> = {
   cafe: "bg-[#e8f0fe] text-[#1a73e8]",
@@ -80,12 +80,11 @@ export default async function Works() {
   const tc = await getTranslations("common");
   const isTh = locale === "th";
 
-  const { data } = await supabaseAdmin
-    .from("projects")
-    .select("slug, title_th, title_en, location_th, location_en, category, cover_image")
+  const { data } = await db.select('projects', ['slug', 'title_th', 'title_en', 'location_th', 'location_en', 'category', 'cover_image'])
     .eq("status", "published")
-    .order("sort_order", { ascending: true })
-    .limit(4);
+    .order("sort_order")
+    .limit(4)
+    .all();
 
   const projects: DisplayProject[] = (data ?? []).map((p, i) => ({
     slug: p.slug,

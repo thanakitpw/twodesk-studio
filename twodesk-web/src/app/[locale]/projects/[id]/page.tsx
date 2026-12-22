@@ -2,7 +2,7 @@ import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { supabaseAdmin } from '@/lib/supabase/admin';
+import { db } from '@/lib/db';
 import { projects as fallbackProjects } from '@/lib/data';
 import ProjectGallery from '@/components/ProjectGallery';
 
@@ -13,31 +13,13 @@ interface Props {
   params: Promise<{ id: string; locale: string }>;
 }
 
-export async function generateStaticParams() {
-  try {
-    const { data } = await supabaseAdmin
-      .from('projects')
-      .select('slug')
-      .eq('status', 'published');
-
-    if (data && data.length > 0) {
-      return data.map((p) => ({ id: p.slug }));
-    }
-  } catch {
-    // fallback
-  }
-  return fallbackProjects.map((project) => ({ id: project.id }));
-}
-
 export async function generateMetadata({ params }: Props) {
   const { id, locale } = await params;
 
   try {
-    const { data } = await supabaseAdmin
-      .from('projects')
-      .select('title_th, title_en, description_th, description_en')
+    const { data } = await db.select('projects', ['title_th', 'title_en', 'description_th', 'description_en'])
       .eq('slug', id)
-      .single();
+      .first();
 
     if (data) {
       const title = locale === 'th' ? data.title_th : data.title_en;
@@ -68,7 +50,7 @@ export default async function ProjectDetailPage({ params }: Props) {
   const t = await getTranslations('projects');
   const isTh = locale === 'th';
 
-  // Try fetching from Supabase
+  // Try fetching from D1
   let project: {
     title: string;
     category: string;
@@ -84,11 +66,10 @@ export default async function ProjectDetailPage({ params }: Props) {
   let allProjectSlugs: string[] = [];
 
   try {
-    const { data } = await supabaseAdmin
-      .from('projects')
-      .select('*')
+    const { data } = await db
+      .select('projects')
       .eq('slug', id)
-      .single();
+      .first();
 
     if (data) {
       project = {
@@ -104,11 +85,10 @@ export default async function ProjectDetailPage({ params }: Props) {
       };
 
       // Get all slugs for next project navigation
-      const { data: allProjects } = await supabaseAdmin
-        .from('projects')
-        .select('slug')
+      const { data: allProjects } = await db.select('projects', ['slug'])
         .eq('status', 'published')
-        .order('sort_order');
+        .order('sort_order')
+        .all();
 
       if (allProjects) {
         allProjectSlugs = allProjects.map((p) => p.slug);
@@ -144,11 +124,9 @@ export default async function ProjectDetailPage({ params }: Props) {
   // Get next project title
   let nextTitle = '';
   try {
-    const { data: nextData } = await supabaseAdmin
-      .from('projects')
-      .select('title_th, title_en')
+    const { data: nextData } = await db.select('projects', ['title_th', 'title_en'])
       .eq('slug', nextSlug)
-      .single();
+      .first();
 
     if (nextData) {
       nextTitle = locale === 'th' ? nextData.title_th : nextData.title_en;

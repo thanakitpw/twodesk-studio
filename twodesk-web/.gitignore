@@ -47,3 +47,9 @@ playwright-report/
 # Project source assets (uploaded to Supabase storage, not version controlled)
 /projects/
 .env*.local
+
+# Cloudflare (OpenNext + wrangler)
+.open-next
+.wrangler
+.dev.vars*
+cloudflare-env.d.ts

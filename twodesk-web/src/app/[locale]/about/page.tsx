@@ -2,10 +2,10 @@ import { useTranslations, useLocale } from "next-intl";
 import ContactCTA from "@/components/ContactCTA";
 
 const TEAM_PHOTO =
-  "https://ivslfjtahzkpdgoqjobh.supabase.co/storage/v1/object/public/projects/team/team-image.webp";
+  "/media/projects/team/team-image.webp";
 
 const TEAM_BUCKET =
-  "https://ivslfjtahzkpdgoqjobh.supabase.co/storage/v1/object/public/projects/team";
+  "/media/projects/team";
 
 const TEAM_MEMBERS = [
   { key: "nut" as const, photo: `${TEAM_BUCKET}/nut.webp` },

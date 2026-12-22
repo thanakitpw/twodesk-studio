@@ -29,7 +29,7 @@ interface MediaItem {
   url: string;
   alt_text: string;
   filename: string;
-  file_size: number | null;
+  size_bytes: number | null;
   mime_type: string;
   created_at: string;
 }
@@ -239,7 +239,7 @@ export default function MediaPage() {
                   {item.filename}
                 </p>
                 <p className="text-[10px] text-[#999]">
-                  {formatFileSize(item.file_size)} &middot; {formatDate(item.created_at)}
+                  {formatFileSize(item.size_bytes)} &middot; {formatDate(item.created_at)}
                 </p>
               </div>
             </div>

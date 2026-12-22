@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { supabaseAdmin } from "@/lib/supabase/admin";
+import { db } from "@/lib/db";
 
 export async function POST(request: NextRequest) {
   try {
@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
 
     const normalizedPath = path.trim().slice(0, 500); // guard against oversized paths
 
-    const { error } = await supabaseAdmin.from("page_views").insert({
+    const { error } = await db.insert("page_views", {
       path: normalizedPath,
     });
 

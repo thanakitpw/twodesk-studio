@@ -1,4 +1,4 @@
-import { supabaseAdmin } from '@/lib/supabase/admin';
+import { db } from '@/lib/db';
 import { projects as fallbackProjects } from '@/lib/data';
 import ProjectsContent, { type ProjectItem } from './ProjectsContent';
 
@@ -14,11 +14,11 @@ export default async function ProjectsPage({ params }: Props) {
   let projectItems: ProjectItem[];
 
   try {
-    const { data, error } = await supabaseAdmin
-      .from('projects')
-      .select('*')
+    const { data, error } = await db
+      .select('projects')
       .eq('status', 'published')
-      .order('sort_order');
+      .order('sort_order')
+      .all();
 
     if (error || !data || data.length === 0) {
       // Fallback to static data

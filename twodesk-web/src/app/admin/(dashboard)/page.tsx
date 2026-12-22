@@ -2,16 +2,13 @@ import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { supabaseAdmin } from '@/lib/supabase/admin';
+import { db } from '@/lib/db';
 
 async function getStats() {
   const [projects, articles, messages] = await Promise.all([
-    supabaseAdmin.from('projects').select('id', { count: 'exact', head: true }),
-    supabaseAdmin.from('articles').select('id', { count: 'exact', head: true }),
-    supabaseAdmin
-      .from('messages')
-      .select('id', { count: 'exact', head: true })
-      .eq('is_read', false),
+    db.select('projects').count(),
+    db.select('articles').count(),
+    db.select('messages').eq('is_read', false).count(),
   ]);
 
   return {
@@ -22,20 +19,18 @@ async function getStats() {
 }
 
 async function getRecentProjects() {
-  const { data } = await supabaseAdmin
-    .from('projects')
-    .select('id, title_en, slug, category, location_en, year, status')
-    .order('created_at', { ascending: false })
-    .limit(4);
+  const { data } = await db.select('projects', ['id', 'title_en', 'slug', 'category', 'location_en', 'year', 'status'])
+    .order('created_at', 'desc')
+    .limit(4)
+    .all();
   return data ?? [];
 }
 
 async function getRecentMessages() {
-  const { data } = await supabaseAdmin
-    .from('messages')
-    .select('id, name, message, project_type, is_read, created_at')
-    .order('created_at', { ascending: false })
-    .limit(4);
+  const { data } = await db.select('messages', ['id', 'name', 'message', 'project_type', 'is_read', 'created_at'])
+    .order('created_at', 'desc')
+    .limit(4)
+    .all();
   return data ?? [];
 }
 
