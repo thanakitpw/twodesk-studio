@@ -6,6 +6,8 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
   images: {
+    // ส่งไฟล์ WebP จาก R2 ตรงๆ — การย่อรูปสดบน Cloudflare ทำให้เปิดครั้งแรกช้า 6–11 วินาที
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: "https",
